@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Paralax: A Multi-Agent System for Legal Reasoning</title>
+<link rel="icon" type="image/svg+xml" href="img/favicon.svg">
 <meta name="description" content="Paralax is a multi-agent framework that draws on diverse statutory interpretation approaches to detect and prioritize legal conflicts, evaluated on Harvey LAB, HousingQA, LaborBench and with the California Department of Housing and Community Development.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -32,7 +33,9 @@ a{color:inherit}
 /* Header */
 .site-header{position:fixed;inset:0 0 auto 0;height:var(--header-h);background:var(--bg);z-index:100;display:flex;align-items:center;justify-content:space-between;padding:0 1.25rem;transition:transform .3s ease}
 .site-header.hidden{transform:translateY(-100%)}
-.logo{font-family:var(--font-sans);font-size:17px;font-weight:500;letter-spacing:.04em;text-decoration:none}
+.logo{font-family:var(--font-sans);font-size:17px;font-weight:500;letter-spacing:.04em;text-decoration:none;display:inline-flex;align-items:center;gap:9px}
+.logo svg{width:24px;height:24px;flex:none}
+.logo .lm-s{stroke:var(--grape)}.logo .lm-d{fill:var(--grape)}
 .top-nav{display:flex;gap:1.75rem;font-family:var(--font-sans);font-size:15px}
 .top-nav a{text-decoration:none;color:var(--fg1);letter-spacing:-.01em}
 .top-nav a:hover{opacity:.6}
@@ -41,12 +44,23 @@ a{color:inherit}
 /* Title block */
 main{padding-top:calc(var(--header-h) + 3rem)}
 .post-heading{text-align:center;padding:0 var(--content-pad)}
-.post-title{font-weight:600;font-size:30px;line-height:1.4;max-width:640px;margin:1.5rem auto 0;text-wrap:balance}
-.post-sub{font-style:italic;color:var(--fg3);font-size:19px;margin:.4rem auto 0;max-width:600px}
-.publish-metadata{display:flex;flex-direction:column;align-items:center;font-family:var(--font-sans);color:var(--fg3);font-size:15px;line-height:17px;margin-top:1.2rem}
+.post-title{font-weight:600;font-size:40px;line-height:1.22;letter-spacing:-.012em;max-width:760px;margin:1.6rem auto 0;text-wrap:balance}
+.post-title .t-name{color:var(--grape)}
+.post-sub{font-style:italic;color:var(--fg3);font-size:19px;margin:.75rem auto 0;max-width:600px}
+.post-sub b{font-weight:600;color:var(--grape);font-style:italic}
+.publish-metadata{display:flex;flex-direction:column;align-items:center;font-family:var(--font-sans);color:var(--fg3);font-size:15px;line-height:17px;margin:2rem auto 0;padding-top:1.6rem;border-top:1px solid var(--rule);max-width:720px}
 .publish-metadata>span{display:inline-block;padding-top:.6em}
-.publish-metadata .author{font-size:15px;line-height:21px;letter-spacing:.24px;color:var(--fg);text-wrap:balance;max-width:680px;padding-top:0}
-.post-cover{max-width:min(100%,1000px);margin:2.5rem auto;padding:0 var(--content-pad)}
+.publish-metadata .author{display:flex;flex-wrap:wrap;justify-content:center;column-gap:1.4em;row-gap:.35em;font-size:16.5px;line-height:22px;font-weight:500;letter-spacing:.005em;color:var(--fg);max-width:720px;padding-top:0}
+.publish-metadata .author sup,.publish-metadata .affil sup{font-size:.62em;line-height:0;margin-left:2px;color:var(--grape);font-weight:600}
+.publish-metadata .affil{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;row-gap:.2em;font-size:14px;line-height:20px;color:var(--fg3);padding-top:.7em}
+.publish-metadata .affil sup{margin-left:0;margin-right:3px}
+.affil-sep{margin:0 .7em;color:var(--fg5)}
+.publish-metadata .nw{white-space:nowrap}
+.publish-metadata .meta-row{font-size:13.5px;color:var(--fg4);padding-top:1.1em;letter-spacing:.02em}
+.publish-metadata .meta-row a{color:var(--grape);text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--grape) 40%,transparent)}
+.publish-metadata .meta-row a:hover{border-bottom-color:var(--grape)}
+@media (max-width:640px){.post-title .t-name{display:block}.publish-metadata .affil .affil-sep{display:none}.publish-metadata .affil{column-gap:1em}.post-title{font-size:31px}.post-sub{font-size:17px}.publish-metadata .author{font-size:15.5px;column-gap:1.1em}}
+.post-cover{max-width:min(100%,1000px);margin:2.5rem auto;padding:0 var(--content-pad);scroll-margin-top:calc(var(--header-h) + 1rem)}
 .post-cover-caption{font-family:var(--font-serif);font-size:15px;line-height:1.4;color:var(--fg4);text-align:center;margin:1.1rem auto 0;max-width:620px}
 .post-cover-caption .cap-title{font-style:italic;color:var(--fg2)}
 .post-cover-caption .cap-sep{margin:0 .55em;color:var(--fg5)}
@@ -82,6 +96,7 @@ code.score-tag{color:var(--fg);font-weight:700}
 /* Figures */
 figure{margin:2.4rem 0}
 figure.wide{margin-left:-120px;margin-right:-120px}
+figure.wide#fig-all-pass{margin-left:-85px;margin-right:-85px}
 @media (max-width:960px){figure.wide{margin-left:0;margin-right:0}}
 figcaption{font-family:var(--font-sans);font-size:var(--caption);line-height:1.45;color:var(--fg4);margin-top:.9rem}
 figcaption b{color:var(--fg2);font-weight:500}
@@ -209,7 +224,7 @@ footer{margin-top:7rem;padding-bottom:1.75rem;color:var(--fg4);font-family:var(-
 <body>
 
 <header class="site-header" id="header">
-  <a class="logo" href="#top">PARALAX</a>
+  <a class="logo" href="#top" aria-label="Paralax"><svg viewBox="0 0 32 32" aria-hidden="true"><g class="lm-s" stroke-width="3.2" stroke-linecap="round" fill="none"><path d="M5 26 L12 6" opacity=".35"/><path d="M11 26 L18 6" opacity=".65"/><path d="M17 26 L24 6"/></g><circle class="lm-d" cx="26.5" cy="24.5" r="3"/></svg>PARALAX</a>
   <nav class="top-nav" aria-label="Sections">
     <a href="#framework">Framework</a><a href="#harvey-lab">Harvey LAB</a><a href="#qa-benchmarks">Benchmarks</a><a href="#policy-impact">Policy impact</a>
   </nav>
@@ -217,16 +232,16 @@ footer{margin-top:7rem;padding-bottom:1.75rem;color:var(--fg4);font-family:var(-
 
 <main id="top">
   <div class="post-heading">
-    <h1 class="post-title">Paralax: A Multi-Agent System for Legal Reasoning</h1>
-    <p class="post-sub">Parallel Legal Agentic eXplanations</p>
+    <h1 class="post-title"><span class="t-name">Paralax:</span> A Multi&#8209;Agent System for Legal&nbsp;Reasoning</h1>
+    <p class="post-sub"><b>Para</b>llel <b>L</b>egal <b>A</b>gentic e<b>X</b>planations</p>
     <div class="publish-metadata">
-      <span class="author">Abe Hou, Jacky Kwok, Lucia Zheng, Angel Gao, Daniel E. Ho</span><span>Dec 14, 2026</span>
+      <span class="author"><span class="nw">Abe Hou<sup>1,2</sup></span><span class="nw">Jacky Kwok<sup>2</sup></span><span class="nw">Lucia Zheng<sup>1</sup></span><span class="nw">Angel Gao<sup>3</sup></span><span class="nw">Daniel E. Ho<sup>1</sup></span></span><span class="affil"><span class="nw"><sup>1</sup>Stanford RegLab</span><span class="affil-sep">·</span><span class="nw"><sup>2</sup>Stanford AI Lab</span><span class="affil-sep">·</span><span class="nw"><sup>3</sup>UC Berkeley</span></span><span class="meta-row"><span>December 14, 2026</span><span class="affil-sep">·</span><a href="#citation">Cite</a></span>
     </div>
   </div>
 
-  <figure class="post-cover">
+  <figure class="post-cover" id="fig-framework">
     <img class="fig-img" src="img/framework.png" alt="The Paralax framework. Inputs: a custom legal dataset described by a unified config.json schema with BM25 indexing if needed, and a model backend (an HF-compatible open-weight model or an API). A coding agent explores the corpus and plans. Domain-specific reviewer agents apply statutory perspectives such as textualism, purposivism and pragmatism. Their outputs feed legal retrieval and reasoning, then a central evaluation harness: unified evaluation for verifiable QA and retrieval (precision and recall), and a separate rubric interface for benchmarks such as Harvey LAB." width="3200" height="1180">
-    <p class="post-cover-caption"><span class="cap-title">The Paralax framework</span><span class="cap-sep" aria-hidden="true">·</span>Reviewer agents that read the law the way different schools of statutory interpretation do</p>
+    <p class="post-cover-caption"><span class="cap-title">Figure 1. The Paralax framework</span><span class="cap-sep" aria-hidden="true">·</span>Reviewer agents that read the law the way different schools of statutory interpretation do</p>
   </figure>
 
   <div class="post-content-shell">
@@ -234,20 +249,25 @@ footer{margin-top:7rem;padding-bottom:1.75rem;color:var(--fg4);font-family:var(-
 
     <article class="content" id="article">
       <span id="introduction"></span>
-      <p class="lede">There is no multi-agent system for legal reasoning that draws its diversity from different approaches to statutory interpretation. Legal AI practitioners also often need to benchmark AI models on their own legal datasets, which means rebuilding the same pipeline of indexing, retrieval and reasoning each time. We introduce Paralax (<b>Para</b>llel <b>L</b>egal <b>A</b>gentic e<b>X</b>planations), a multi-agent framework and harness that draws on diverse statutory interpretation approaches to detect and prioritize legal conflicts, and that lets practitioners plug in a custom dataset and benchmark it the same way as any other.</p>
+      <p class="lede">We introduce Paralax (<b>Para</b>llel <b>L</b>egal <b>A</b>gentic e<b>X</b>planations), a multi-agent framework and harness that draws on diverse statutory interpretation approaches to detect and prioritize legal conflicts.</p>
+      <p>We built Paralax because of two observations:</p>
+      <ul class="claims">
+        <li>There is no multi-agent system for legal reasoning that draws its diversity from different approaches to statutory interpretation.</li>
+        <li>Legal AI practitioners often need to benchmark AI models on their own legal datasets, which means rebuilding the same pipeline of indexing, retrieval and reasoning each time. A shared framework could let them plug in a custom dataset and benchmark it the same way as any other.</li>
+      </ul>
 
       <p>The harness is built on <a href="https://github.com/SWE-agent/mini-swe-agent" target="_blank" rel="noopener">mini-swe-agent</a>, and legal AI researchers can use it to benchmark AI models on their own legal datasets. Paralax performs robustly across statutory and practical legal settings. It achieves high all-pass and all-pass@3 rates on <b>Harvey LAB</b>, and strong accuracy and recall on <b>HousingQA</b>, <b>LaborBench</b> and <b>CASA</b>. With <a href="https://github.com/llm-as-a-verifier/llm-as-a-verifier" target="_blank" rel="noopener">verifiers</a>, Paralax further improves the all-pass rate by up to 8% on Harvey LAB.</p>
       <p>Through a partnership with the California Department of Housing and Community Development (HCD), we also show its practical value in finding conflicts between state and local laws that constrain housing supply. In a sample of candidates that HCD's original review had not flagged, HCD staff confirmed <b>46%</b> as genuine conflicts.</p>
 
       <div class="stats" aria-label="Key results">
-        <a class="stat" href="#harvey-lab"><b>31.0%</b><span>Harvey LAB all-pass rate with the verifier, DeepSeek V4 Flash</span><small>Harvey LAB</small></a>
+        <a class="stat" href="#harvey-lab"><b>31%</b><span>Harvey LAB all-pass rate with Paralax and verification scaling</span><small>Harvey LAB</small></a>
         <a class="stat" href="#llm-as-a-verifier"><b>+8%</b><span>All-pass gain from verification, Gemini 3.8 Flash</span><small>LLM-as-a-Verifier</small></a>
         <a class="stat" href="#qa-benchmarks"><b>91.0%</b><span>Accuracy on LaborBench, up from 69.8%</span><small>QA benchmarks</small></a>
         <a class="stat" href="#human-re-review"><b>46%</b><span>Of sampled candidates confirmed by HCD as missed conflicts</span><small>Policy impact</small></a>
       </div>
 
       <h2 id="framework">The Paralax framework</h2>
-      <p>We first define a unified schema for datasets: a <code>config.json</code> that describes the basic attributes of the dataset. For a given dataset, the workflow <b>indexes</b> the corpus in BM25 if needed, then turns any HF-compatible open-weight model or API model into a coding agent.</p>
+      <p><a href="#fig-framework">Figure 1</a> at the top of this post shows the Paralax framework end to end, from a custom dataset to unified evaluation. We first define a unified schema for datasets: a <code>config.json</code> that describes the basic attributes of the dataset. For a given dataset, the workflow <b>indexes</b> the corpus in BM25 if needed, then turns any HF-compatible open-weight model or API model into a coding agent.</p>
       <p>The coding agent explores the domain corpus, plans and develops multi-agent personas based on diverse statutory interpretations, and performs multi-agent legal reasoning and retrieval to solve the tasks.</p>
       <p>The framework has a unified evaluation interface for any verifiable legal dataset, such as QA and retrieval tasks with defined precision and recall metrics. For rubric-based legal benchmarks like Harvey LAB, a separate interface runs on the same harness and draws on the same statutory perspectives.</p>
 
@@ -265,7 +285,7 @@ footer{margin-top:7rem;padding-bottom:1.75rem;color:var(--fg4);font-family:var(-
       </figure>
 
       <h3 id="llm-as-a-verifier">Scaling Verification Compute for Legal Agents</h3>
-      <p>With <a href="https://github.com/llm-as-a-verifier/llm-as-a-verifier" target="_blank" rel="noopener">LLM-as-a-Verifier</a>, we raise the all-pass rate without changing the agent: Paralax produces three rollouts per task, and the verifier picks one to submit. The all-pass rate rises by 8.00% for Gemini 3.8 Flash (21.00% to 29.0%), 4.67% for GLM 5.3 (25.33% to 30.0%) and 2.33% for DeepSeek V4 Flash (28.67% to 31.0%).</p>
+      <p>With <a href="https://github.com/llm-as-a-verifier/llm-as-a-verifier" target="_blank" rel="noopener">LLM-as-a-Verifier</a>, we raise the all-pass rate without changing the agent: Paralax produces three rollouts per task, and the verifier picks one to submit. The all-pass rate rises by 8% for Gemini 3.8 Flash (21.00% to 29.0%), 4.67% for GLM 5.3 (25.33% to 30.0%) and 2.33% for DeepSeek V4 Flash (28.67% to 31.0%).</p>
 
       <figure id="fig-verifier">
         <div class="fig-title">All-pass rate with and without the verifier</div>
@@ -274,8 +294,6 @@ footer{margin-top:7rem;padding-bottom:1.75rem;color:var(--fg4);font-family:var(-
         <div class="chart scroll" id="chart-verifier"></div>
         <figcaption>The verifier picks one of Paralax's three rollouts per task. The tick marks all-pass@3, the rate a perfect selector would reach.</figcaption>
       </figure>
-
-      <p>Selection can only change the outcome on tasks where some rollouts pass and others fail. There are 80 such tasks across the three models, and the verifier picks a passing rollout on <b>53</b> of them. Picking at random would get about 38 right, and always submitting the longest rollout gets 40.</p>
 
       <p><b>How does LLM-as-a-Verifier work?</b> Given a Harvey LAB task \(x\), a verifier model \(p_\theta\), a criterion \(c\), and two rollouts \(\tau_i\) and \(\tau_j\), we construct a pairwise scoring prompt and obtain the conditional distributions \(p_{\theta}(v \mid x,c,\tau_i)\) and \(p_{\theta}(v \mid x, c, \tau_j)\) by extracting the logprobs of the score tokens inside the <code class="score-tag">&lt;score_A&gt;</code> and <code class="score-tag">&lt;score_B&gt;</code> tags. The verifier is DeepSeek V4.1 Flash with high reasoning effort.</p>
       <p>The verifier sees only what the agent was given and what it handed in. The task \(x\) is the assignment together with its source documents, about 60k tokens per task. Each rollout \(\tau\) is the final content of every file the agent left under <code>submission/</code>, rebuilt by replaying its successful write and edit tool calls, followed by a short account of the run. The verifier never sees the task's rubric or its grade. The prompt has this shape:</p>
@@ -289,16 +307,17 @@ footer{margin-top:7rem;padding-bottom:1.75rem;color:var(--fg4);font-family:var(-
 
 &lt;score_A&gt; <span class="ph">LETTER_A_TO_T</span> &lt;/score_A&gt;
 &lt;score_B&gt; <span class="ph">LETTER_A_TO_T</span> &lt;/score_B&gt;</pre>
-      <p>We use three criteria, written from the assignment format and ordinary review practice for legal work product rather than from the benchmark's rubrics:</p>
+      <p>We use three criteria, written from ordinary review practice for legal work product rather than from the benchmark's rubrics:</p>
       <ul class="claims">
-        <li><b>Responsiveness to the assignment:</b> every requested deliverable, question and section is present, in the requested form, and written for the right reader and the right side.</li>
-        <li><b>Accuracy and grounding:</b> facts, figures, dates, quotations and clause references match the source documents, calculations hold up, and conclusions follow from the facts they cite.</li>
-        <li><b>Thoroughness of the analysis:</b> the issues, risks, deadlines and inconsistencies a careful professional would notice in the materials are identified and taken far enough to act on.</li>
+        <li><b>Responsiveness:</b> every requested deliverable is present, in the right form, for the right reader.</li>
+        <li><b>Accuracy:</b> facts, figures and citations match the source documents, and conclusions follow from them.</li>
+        <li><b>Thoroughness:</b> the issues and risks a careful professional would spot are identified and actionable.</li>
       </ul>
       <p>The criteria text was fixed before any rollout was scored with it, and every task was scored once. Rather than collapsing each distribution to a single discrete score, we approximate the reward of a rollout as:</p>
       <div class="eq-box">\[ R(x, \tau) = \frac{1}{CK} \sum_{c=1}^{C} \sum_{k=1}^{K} \sum_{g=1}^{G} p_{\theta}(v_g \mid x, c, \tau)\,\phi(v_g) \]</div>
       <p>where \(C\) is the number of evaluation criteria, \(K\) is the number of repeated verifications, \(G\) is the number of score tokens (granularity level), \(p_{\theta}(v_g \mid x, c, \tau)\) is the probability the verifier assigns to score token \(v_g\), and \(\phi(v_g)\) maps each score token to a scalar value.</p>
-      <p>To choose one of the three rollouts, we turn each comparison into a soft win with a Bradley–Terry model, \(p(\tau_i \succ \tau_j) = \sigma\big(R(x,\tau_i) - R(x,\tau_j)\big)\), and run a small pivot tournament. A ring pass compares each rollout with its neighbour in a random cycle, so every rollout appears once in each prompt position. The leader of the ring pass then plays the other two, and we submit the rollout with the highest average win rate. See <a href="https://github.com/llm-as-a-verifier/llm-as-a-verifier" target="_blank" rel="noopener">LLM-as-a-Verifier</a> for more details.</p>
+      <p>To choose one of the three rollouts, we turn each comparison into a soft win with a Bradley–Terry model, \(p(\tau_i \succ \tau_j) = \sigma\big(R(x,\tau_i) - R(x,\tau_j)\big)\), and run a small pivot tournament. See <a href="https://github.com/llm-as-a-verifier/llm-as-a-verifier" target="_blank" rel="noopener">LLM-as-a-Verifier</a> for more details.</p>
+      
 
       <h2 id="qa-benchmarks">QA-style legal benchmarks</h2>
       <p>For QA-style benchmarks, we evaluate the framework with gemini-3.6-flash in the 8-agent configuration across several legal benchmarks and compare it with existing baselines. Paralax yields robust results here as well.</p>
@@ -388,7 +407,8 @@ footer{margin-top:7rem;padding-bottom:1.75rem;color:var(--fg4);font-family:var(-
   author = {Hou, Abe and Kwok, Jacky and Zheng, Lucia and Gao, Angel and Ho, Daniel E.},
   title  = {Paralax: A Multi-Agent System for Legal Reasoning},
   year   = {2026},
-  month  = {Dec}
+  month  = {Dec},
+  url    = {https://paralax.github.io}
 }</div>
 
       <h2 id="appendix">Appendix</h2>
@@ -488,7 +508,7 @@ function dumbbell(id,rows){
     hover(a,`${r.name} · Paralax: ${r.base.toFixed(2)}%`);hover(b,`${r.name} · + verifier: ${r.ver.toFixed(1)}%`);
     el('text',{x:x(r.base)-12,y:cy+4.5,'text-anchor':'end',class:'lbl fade',style:`--i:${i}`},s,r.base.toFixed(2)+'%');
     el('text',{x:x(r.ver)+12,y:cy+4.5,class:'lbl hi fade',style:`--i:${i}`},s,r.ver.toFixed(1)+'%');
-    el('text',{x:w-4,y:cy+4.5,'text-anchor':'end',class:'db-gain fade',style:`--i:${i}`},s,'+'+(r.ver-r.base).toFixed(2)+'%');
+    el('text',{x:w-4,y:cy+4.5,'text-anchor':'end',class:'db-gain fade',style:`--i:${i}`},s,'+'+((g=>Number.isInteger(+g.toFixed(2))?String(Math.round(g)):g.toFixed(2))(r.ver-r.base))+'%');
   });
 }
 
