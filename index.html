@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Paralax: A Multi-Agent System for Legal Reasoning</title>
+<meta name="description" content="Paralax is a multi-agent framework that draws on diverse statutory interpretation approaches to detect and prioritize legal conflicts, evaluated on Harvey LAB, HousingQA, LaborBench and with the California Department of Housing and Community Development.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#fff; --fg:#282828; --fg1:#3a3a3a; --fg2:#4d4d4d; --fg3:#666; --fg4:#676767; --fg5:#969696;
+  --grape:#326E68; --grape-deep:#1F4F4A; --grape-soft:#E7F1EF; --gray:#5f5f5f; /* teal green = Paralax, gray = baselines */
+  --rule:#e6e6e4; --panel:#F3F3F2; --code-bg:#f6f6f5;
+  --font-serif:'Iowan Old Style','Iowan Old Style BT',Charter,'Bitstream Charter','Source Serif 4',Georgia,serif;
+  --font-sans:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+  --font-mono:ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,monospace;
+  --content-pad:1.3rem; --header-h:54px; --caption:13px;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--bg:#161616;--fg:#ececea;--fg1:#dcdcd8;--fg2:#c8c8c3;--fg3:#a6a6a1;--fg4:#9a9a96;--fg5:#6f6f6b;--rule:#2e2e2c;--panel:#212120;--code-bg:#1f1f1e;--grape:#7FC1B5;--grape-deep:#7FC1B5;--grape-soft:#172623;--gray:#a6a6a1}
+}
+:root[data-theme="dark"]{--bg:#161616;--fg:#ececea;--fg1:#dcdcd8;--fg2:#c8c8c3;--fg3:#a6a6a1;--fg4:#9a9a96;--fg5:#6f6f6b;--rule:#2e2e2c;--panel:#212120;--code-bg:#1f1f1e;--grape:#7FC1B5;--grape-deep:#7FC1B5;--grape-soft:#172623;--gray:#a6a6a1}
+
+*{box-sizing:border-box}
+html{overflow-y:scroll;overflow-x:hidden;scroll-padding-top:calc(var(--header-h) + 1rem);scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font-serif);font-size:18px;line-height:1.65;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+
+/* Header */
+.site-header{position:fixed;inset:0 0 auto 0;height:var(--header-h);background:var(--bg);z-index:100;display:flex;align-items:center;justify-content:space-between;padding:0 1.25rem;transition:transform .3s ease}
+.site-header.hidden{transform:translateY(-100%)}
+.logo{font-family:var(--font-sans);font-size:17px;font-weight:500;letter-spacing:.04em;text-decoration:none}
+.top-nav{display:flex;gap:1.75rem;font-family:var(--font-sans);font-size:15px}
+.top-nav a{text-decoration:none;color:var(--fg1);letter-spacing:-.01em}
+.top-nav a:hover{opacity:.6}
+@media (max-width:768px){.top-nav{display:none}}
+
+/* Title block */
+main{padding-top:calc(var(--header-h) + 3rem)}
+.post-heading{text-align:center;padding:0 var(--content-pad)}
+.post-title{font-weight:600;font-size:30px;line-height:1.4;max-width:640px;margin:1.5rem auto 0;text-wrap:balance}
+.post-sub{font-style:italic;color:var(--fg3);font-size:19px;margin:.4rem auto 0;max-width:600px}
+.publish-metadata{display:flex;flex-direction:column;align-items:center;font-family:var(--font-sans);color:var(--fg3);font-size:15px;line-height:17px;margin-top:1.2rem}
+.publish-metadata>span{display:inline-block;padding-top:.6em}
+.publish-metadata .author{font-size:15px;line-height:21px;letter-spacing:.24px;color:var(--fg);text-wrap:balance;max-width:680px;padding-top:0}
+.post-cover{max-width:min(100%,1000px);margin:2.5rem auto;padding:0 var(--content-pad)}
+.post-cover-caption{font-family:var(--font-serif);font-size:15px;line-height:1.4;color:var(--fg4);text-align:center;margin:1.1rem auto 0;max-width:620px}
+.post-cover-caption .cap-title{font-style:italic;color:var(--fg2)}
+.post-cover-caption .cap-sep{margin:0 .55em;color:var(--fg5)}
+
+/* Content shell: TOC | article | spacer */
+.post-content-shell{display:grid;grid-template-columns:minmax(0,1fr) min(100%,calc(660px + 2*var(--content-pad))) minmax(0,1fr);align-items:start}
+.left-toc{grid-column:1;justify-self:end;position:sticky;top:calc(var(--header-h) + 2rem);width:210px;margin-right:2rem;font-family:var(--font-sans);font-size:13px;line-height:1.4;max-height:calc(100vh - 8rem);overflow:auto;scrollbar-width:none;transition:opacity .3s ease}
+.left-toc ul{list-style:none;margin:0;padding:0}
+.left-toc li{margin:.45rem 0;position:relative;padding-left:12px}
+.left-toc ul ul{padding-left:.6rem}
+.left-toc a{color:var(--fg5);text-decoration:none;transition:color .2s}
+.left-toc a:hover{color:var(--fg1)}
+.left-toc a.active{color:var(--fg)}
+.left-toc a.active::before{content:"";position:absolute;left:0;top:.5em;width:4px;height:4px;border-radius:50%;background:var(--fg)}
+@media (max-width:1100px){.left-toc{display:none}}
+body.toc-hide .left-toc{opacity:0;pointer-events:none}
+
+article.content{grid-column:2;padding:0 var(--content-pad)}
+.content p{margin:0 0 1.15em}
+.content h2{font-size:1.45rem;font-weight:600;line-height:1.4;margin:2.2em 0 .6em}
+.content h3{font-size:1.35rem;font-weight:400;font-style:italic;line-height:1.4;margin:2.8rem 0 1.05rem}
+.content a{text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--fg) 25%,transparent);text-underline-offset:2px}
+.content a:hover{text-decoration-color:var(--fg)}
+.content ul{list-style:square;padding-left:1.5rem}.content ol{padding-left:2rem}
+.content li{margin-bottom:.4em}
+.content ul.claims li{margin-bottom:.7em}
+code{font-family:var(--font-mono);font-size:.86em;color:var(--grape);padding:0 .2rem}
+code.score-tag{color:var(--fg);font-weight:700}
+.lede{font-size:19.5px;line-height:1.6;color:var(--fg1)}
+.callout{border-left:2px solid var(--grape);padding:.15rem 0 .15rem 1.1rem;margin:1.6rem 0;color:var(--fg1)}
+.callout p:last-child{margin-bottom:0}
+
+/* Figures */
+figure{margin:2.4rem 0}
+figure.wide{margin-left:-120px;margin-right:-120px}
+@media (max-width:960px){figure.wide{margin-left:0;margin-right:0}}
+figcaption{font-family:var(--font-sans);font-size:var(--caption);line-height:1.45;color:var(--fg4);margin-top:.9rem}
+figcaption b{color:var(--fg2);font-weight:500}
+.fig-img{display:block;width:100%;height:auto;border-radius:6px;background:#fff;box-shadow:0 0 0 1px color-mix(in srgb,var(--fg) 7%,transparent)}
+.fig-title{font-family:var(--font-sans);font-size:14px;font-weight:600;color:var(--fg);margin-bottom:2px}
+.fig-sub{font-family:var(--font-sans);font-size:13px;color:var(--fg4);margin-bottom:10px}
+
+/* Charts (built by the script at the end of the page) */
+.chart{width:100%;font-family:var(--font-sans)}
+.chart svg{width:100%;height:auto;display:block;overflow:visible}
+@media (max-width:640px){.chart.scroll{overflow-x:auto;padding-bottom:6px}.chart.scroll svg{min-width:560px}}
+.chart text{fill:var(--fg4);font-size:11px;font-family:var(--font-sans)}
+.chart .axis{stroke:var(--fg5);stroke-width:1}
+.chart .grid{stroke:var(--rule);stroke-dasharray:2 3}
+.chart .lbl{fill:var(--fg2);font-size:11.5px;font-variant-numeric:tabular-nums}
+.chart .lbl.hi{fill:var(--grape-deep);font-weight:600}
+.chart .cat{fill:var(--fg2);font-size:12.5px}
+.chart .cap{font-family:var(--font-mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;fill:var(--fg4)}
+.chart .s1{fill:var(--grape)}
+.chart .s2{fill:color-mix(in srgb,var(--grape) 45%,var(--bg))}
+.chart .s5{fill:color-mix(in srgb,var(--grape) 72%,var(--bg))}
+.chart .s3{fill:color-mix(in srgb,var(--gray) 30%,var(--bg))}
+.chart .s4{fill:color-mix(in srgb,var(--gray) 62%,var(--bg))}
+.legend{display:flex;flex-wrap:wrap;gap:.35rem 1.2rem;font-family:var(--font-sans);font-size:12.5px;color:var(--fg2);margin:0 0 .8rem}
+.legend span{display:inline-flex;align-items:center;gap:.45rem}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:2px}
+.legend i.s1{background:var(--grape)}.legend i.s5{background:color-mix(in srgb,var(--grape) 72%,var(--bg))}.legend i.s2{background:color-mix(in srgb,var(--grape) 45%,var(--bg))}
+.legend i.s3{background:color-mix(in srgb,var(--gray) 30%,var(--bg))}.legend i.s4{background:color-mix(in srgb,var(--gray) 62%,var(--bg))}
+.legend i.dot-open{width:10px;height:10px;border-radius:50%;border:2px solid var(--gray);background:var(--bg)}
+.legend i.dot-fill{width:10px;height:10px;border-radius:50%;background:var(--grape)}
+.legend i.tick{width:2px;height:12px;border-radius:0;background:var(--fg5)}
+/* dumbbell */
+.chart .db-line{stroke:color-mix(in srgb,var(--grape) 45%,var(--bg));stroke-width:2.5}
+.chart .db-open{fill:var(--bg);stroke:var(--gray);stroke-width:2}
+.chart .db-fill{fill:var(--grape)}
+.chart .db-ceil{stroke:var(--fg5);stroke-width:1.6}
+.chart .db-gain{fill:var(--grape-deep);font-weight:600;font-size:12.5px}
+.chart .db-band{fill:var(--panel)}
+.chart .row-name{fill:var(--fg);font-size:13px}
+.chart .row-name.b{font-weight:600}
+/* lines */
+.chart .ln{fill:none;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+.chart .ln.a{stroke:var(--grape)}.chart .ln.b{stroke:var(--gray)}
+.chart .pt.a{fill:var(--grape)}.chart .pt.b{fill:var(--gray)}
+.chart .lbl.a{fill:var(--grape-deep);font-weight:600}.chart .lbl.b{fill:var(--fg2);font-weight:600}
+.chart .panel-title{font-family:var(--font-serif);font-style:italic;font-size:15px;fill:var(--fg)}
+.two-up{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.three-up{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+@media (max-width:640px){.two-up,.three-up{grid-template-columns:1fr}}
+
+/* reveal animations */
+@keyframes bar-in{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes pop-in{0%{opacity:0;transform:scale(0)}100%{opacity:1;transform:scale(1)}}
+@keyframes fade-in{from{opacity:0}to{opacity:1}}
+.chart .bar{transform-box:fill-box;transform-origin:50% 100%;transform:scaleY(0)}
+.chart .pop{transform-box:fill-box;transform-origin:center;opacity:0}
+.chart .fade{opacity:0}
+.chart .draw{stroke-dasharray:var(--len);stroke-dashoffset:var(--len)}
+.chart.is-revealed .bar{animation:bar-in .5s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(var(--i,0) * 40ms)}
+.chart.is-revealed .pop{animation:pop-in .4s cubic-bezier(.2,.9,.25,1.25) both;animation-delay:calc(var(--i,0) * 70ms + .1s)}
+.chart.is-revealed .fade{animation:fade-in .3s both;animation-delay:calc(var(--i,0) * 40ms + .3s)}
+.chart.is-revealed .draw{transition:stroke-dashoffset 1.2s cubic-bezier(.65,0,.35,1);stroke-dashoffset:0}
+@media (prefers-reduced-motion:reduce){.chart .bar,.chart .pop,.chart .fade{animation:none!important;opacity:1;transform:none}.chart .draw{stroke-dasharray:none;stroke-dashoffset:0}}
+
+/* Prompt + equation */
+.prompt-box{font-family:var(--font-mono);font-size:12.5px;line-height:1.6;background:var(--code-bg);border-radius:.45rem;padding:1rem 1.1rem;white-space:pre-wrap;color:var(--fg1);margin:1rem 0 1.4rem}
+.prompt-box .ph{color:var(--fg4);font-style:italic}
+.prompt-box b{font-weight:600;color:var(--fg)}
+.eq-box{margin:1rem 0 1.2rem;overflow-x:auto;overflow-y:hidden;text-align:center}
+.content .katex{font-size:1.02em}
+
+/* Example card (Eastvale) */
+.case{font-family:var(--font-sans);font-size:13.5px;border:1px solid var(--rule);border-radius:8px;overflow:hidden;margin:1.6rem 0 2.2rem}
+.case .panels{display:grid;grid-template-columns:1fr 1fr}
+.case .panel{padding:.9rem 1rem;line-height:1.5;color:var(--fg1)}
+.case .panel+.panel{border-left:1px solid var(--rule)}
+.case .tag{font-family:var(--font-mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--fg4);margin-bottom:.35rem}
+.case .verdict{padding:.75rem 1rem;border-top:1px solid var(--rule);background:color-mix(in srgb,var(--grape) 7%,var(--bg));color:var(--fg1)}
+.case .verdict b{color:var(--grape-deep);font-weight:600}
+@media (max-width:600px){.case .panels{grid-template-columns:1fr}.case .panel+.panel{border-left:0;border-top:1px solid var(--rule)}}
+
+/* Tables */
+.table-wrap{overflow-x:auto;margin:1rem 0 0}
+table{border-collapse:collapse;width:100%;font-family:var(--font-sans);font-size:13.5px;line-height:1.45}
+th,td{padding:.6rem .7rem;text-align:left;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:500;color:var(--fg4);font-size:12px;text-transform:uppercase;letter-spacing:.04em;border-bottom-color:var(--fg5)}
+td.persp{font-family:var(--font-serif);font-style:italic;font-size:15.5px;line-height:1.3;color:var(--grape-deep);width:27%}
+
+.footnotes{border-top:1px solid var(--rule);margin-top:3rem;padding-top:1rem;font-family:var(--font-sans);font-size:13px;color:var(--fg3)}
+.footnotes ol{padding-left:1.2em}
+.paginator{display:flex;justify-content:center;margin-top:3.5rem;font-family:var(--font-sans);font-size:14px}
+.paginator a{text-decoration:none;color:var(--fg4)}
+.paginator a:hover{color:var(--fg)}
+
+/* Footer */
+footer{margin-top:7rem;padding-bottom:1.75rem;color:var(--fg4);font-family:var(--font-sans);font-size:14px}
+.footer-inner{max-width:952px;width:calc(100% - 2*var(--content-pad));margin:0 auto;border-top:1px solid var(--rule);padding-top:1.6rem}
+.footer-copyright{font-size:13px;color:var(--fg5);display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem}
+.theme-btn{background:none;border:1px solid var(--rule);color:var(--fg4);border-radius:4px;font:inherit;font-size:12px;padding:.15rem .5rem;cursor:pointer}
+.tip{position:fixed;pointer-events:none;background:var(--fg);color:var(--bg);font-family:var(--font-sans);font-size:12px;padding:.35rem .55rem;border-radius:4px;opacity:0;transition:opacity .12s;z-index:200;white-space:nowrap}
+/* Key results strip */
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin:2rem 0 .6rem;border-top:1px solid var(--rule);font-family:var(--font-sans)}
+.stat{padding:1.1rem .9rem 1rem;text-decoration:none!important;display:block;transition:background .2s}
+.stat+.stat{border-left:1px solid var(--rule)}
+.stat:hover{background:var(--panel)}
+.stat b{display:block;font-family:var(--font-serif);font-weight:600;font-size:30px;line-height:1.1;color:var(--grape-deep);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.stat span{display:block;margin-top:.45rem;font-size:12.5px;line-height:1.4;color:var(--fg3)}
+.stat small{display:block;margin-top:.35rem;font-family:var(--font-mono);font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--fg5)}
+@media (max-width:700px){.stats{grid-template-columns:1fr 1fr}.stat:nth-child(3){border-left:0}.stat:nth-child(n+3){border-top:1px solid var(--rule)}}
+/* reading progress */
+.progress{position:fixed;left:0;top:0;height:2px;width:100%;background:var(--grape);transform-origin:0 50%;transform:scaleX(0);z-index:101;pointer-events:none}
+/* charts: hovering a bar fades the rest */
+.chart svg:has(.bar:hover) .bar:not(:hover){opacity:.35}
+.chart .bar{transition:opacity .15s}
+/* section headings: a short rule above each h2 */
+.content h2{padding-top:1.4rem;border-top:1px solid var(--rule)}
+.content h2#framework{margin-top:2.6em}
+/* citation */
+.cite{position:relative;background:var(--code-bg);border-radius:6px;padding:1rem 1.1rem;font-family:var(--font-mono);font-size:12.5px;line-height:1.6;white-space:pre;overflow-x:auto;color:var(--fg1)}
+.copy{position:absolute;top:.5rem;right:.5rem;font-family:var(--font-sans);font-size:12px;background:var(--bg);border:1px solid var(--rule);color:var(--fg2);border-radius:4px;padding:.2rem .55rem;cursor:pointer}
+.copy:hover{color:var(--fg)}
+.content ::selection{background:color-mix(in srgb,var(--grape) 22%,transparent)}
+</style>
+</head>
+<body>
+
+<header class="site-header" id="header">
+  <a class="logo" href="#top">PARALAX</a>
+  <nav class="top-nav" aria-label="Sections">
+    <a href="#framework">Framework</a><a href="#harvey-lab">Harvey LAB</a><a href="#qa-benchmarks">Benchmarks</a><a href="#policy-impact">Policy impact</a>
+  </nav>
+</header>
+
+<main id="top">
+  <div class="post-heading">
+    <h1 class="post-title">Paralax: A Multi-Agent System for Legal Reasoning</h1>
+    <p class="post-sub">Parallel Legal Agentic eXplanations</p>
+    <div class="publish-metadata">
+      <span class="author">Abe Hou, Jacky Kwok, Lucia Zheng, Angel Gao, Daniel E. Ho</span><span>Dec 14, 2026</span>
+    </div>
+  </div>
+
+  <figure class="post-cover">
+    <img class="fig-img" src="img/framework.png" alt="The Paralax framework. Inputs: a custom legal dataset described by a unified config.json schema with BM25 indexing if needed, and a model backend (an HF-compatible open-weight model or an API). A coding agent explores the corpus and plans. Domain-specific reviewer agents apply statutory perspectives such as textualism, purposivism and pragmatism. Their outputs feed legal retrieval and reasoning, then a central evaluation harness: unified evaluation for verifiable QA and retrieval (precision and recall), and a separate rubric interface for benchmarks such as Harvey LAB." width="3200" height="1180">
+    <p class="post-cover-caption"><span class="cap-title">The Paralax framework</span><span class="cap-sep" aria-hidden="true">·</span>Reviewer agents that read the law the way different schools of statutory interpretation do</p>
+  </figure>
+
+  <div class="post-content-shell">
+    <nav class="left-toc" id="toc" aria-label="Table of contents"><ul></ul></nav>
+
+    <article class="content" id="article">
+      <span id="introduction"></span>
+      <p class="lede">There is no multi-agent system for legal reasoning that draws its diversity from different approaches to statutory interpretation. Legal AI practitioners also often need to benchmark AI models on their own legal datasets, which means rebuilding the same pipeline of indexing, retrieval and reasoning each time. We introduce Paralax (<b>Para</b>llel <b>L</b>egal <b>A</b>gentic e<b>X</b>planations), a multi-agent framework and harness that draws on diverse statutory interpretation approaches to detect and prioritize legal conflicts, and that lets practitioners plug in a custom dataset and benchmark it the same way as any other.</p>
+
+      <p>The harness is built on <a href="https://github.com/SWE-agent/mini-swe-agent" target="_blank" rel="noopener">mini-swe-agent</a>, and legal AI researchers can use it to benchmark AI models on their own legal datasets. Paralax performs robustly across statutory and practical legal settings. It achieves high all-pass and all-pass@3 rates on <b>Harvey LAB</b>, and strong accuracy and recall on <b>HousingQA</b>, <b>LaborBench</b> and <b>CASA</b>. With <a href="https://github.com/llm-as-a-verifier/llm-as-a-verifier" target="_blank" rel="noopener">verifiers</a>, Paralax further improves the all-pass rate by up to 8% on Harvey LAB.</p>
+      <p>Through a partnership with the California Department of Housing and Community Development (HCD), we also show its practical value in finding conflicts between state and local laws that constrain housing supply. In a sample of candidates that HCD's original review had not flagged, HCD staff confirmed <b>46%</b> as genuine conflicts.</p>
+
+      <div class="stats" aria-label="Key results">
+        <a class="stat" href="#harvey-lab"><b>31.0%</b><span>Harvey LAB all-pass rate with the verifier, DeepSeek V4 Flash</span><small>Harvey LAB</small></a>
+        <a class="stat" href="#llm-as-a-verifier"><b>+8%</b><span>All-pass gain from verification, Gemini 3.8 Flash</span><small>LLM-as-a-Verifier</small></a>
+        <a class="stat" href="#qa-benchmarks"><b>91.0%</b><span>Accuracy on LaborBench, up from 69.8%</span><small>QA benchmarks</small></a>
+        <a class="stat" href="#human-re-review"><b>46%</b><span>Of sampled candidates confirmed by HCD as missed conflicts</span><small>Policy impact</small></a>
+      </div>
+
+      <h2 id="framework">The Paralax framework</h2>
+      <p>We first define a unified schema for datasets: a <code>config.json</code> that describes the basic attributes of the dataset. For a given dataset, the workflow <b>indexes</b> the corpus in BM25 if needed, then turns any HF-compatible open-weight model or API model into a coding agent.</p>
+      <p>The coding agent explores the domain corpus, plans and develops multi-agent personas based on diverse statutory interpretations, and performs multi-agent legal reasoning and retrieval to solve the tasks.</p>
+      <p>The framework has a unified evaluation interface for any verifiable legal dataset, such as QA and retrieval tasks with defined precision and recall metrics. For rubric-based legal benchmarks like Harvey LAB, a separate interface runs on the same harness and draws on the same statutory perspectives.</p>
+
+      <h2 id="harvey-lab">Results on Harvey LAB</h2>
+      <p>To build Paralax for Harvey LAB, we used Codex to evolve the harness over multiple rounds, with a human in the loop to supervise and edit each round.</p>
+      <span id="all-pass-rate"></span>
+      <p>We evaluate Paralax on <a href="https://github.com/harveyai/harvey-labs" target="_blank" rel="noopener">Harvey LAB</a> with three models and three rollouts per task. A rollout passes a task only if it meets every point of the task's rubric. Paralax's average all-pass rate is well above the results published by benchmark analysis groups for the same models. We also report <b>all-pass@3</b>, which counts a task as passed when at least one of the three rollouts passes every rubric check (35.0%, 40.0% and 42.0% for Gemini 3.8 Flash, GLM 5.3 and DeepSeek V4 Flash), and find that Paralax scales effectively with test-time compute. The share of individual rubric checks passed is in the <a href="#criterion-pass-rate">appendix</a>.</p>
+
+      <figure id="fig-all-pass" class="wide">
+        <div class="fig-title">All-pass rate on Harvey LAB</div>
+        <div class="fig-sub">Share of tasks where the submission meets every rubric check, by model</div>
+        <div class="legend"><span><i class="s5"></i>Paralax + Verifier</span><span><i class="s1"></i>Paralax · average all-pass</span><span><i class="s3"></i>Vals · all-pass (archived v1)</span><span><i class="s4"></i>Artificial Analysis · all-pass</span></div>
+        <div class="chart scroll" id="chart-all-pass"></div>
+        <figcaption>All-pass rate on Harvey LAB, three rollouts per task. Paralax + Verifier submits the one rollout per task that the verifier picks. <b>†</b> Artificial Analysis reports DeepSeek V4 Flash (Max) on Harvey LAB-AA v1.0; the other Artificial Analysis results use v1.1.</figcaption>
+      </figure>
+
+      <h3 id="llm-as-a-verifier">Scaling Verification Compute for Legal Agents</h3>
+      <p>With <a href="https://github.com/llm-as-a-verifier/llm-as-a-verifier" target="_blank" rel="noopener">LLM-as-a-Verifier</a>, we raise the all-pass rate without changing the agent: Paralax produces three rollouts per task, and the verifier picks one to submit. The all-pass rate rises by 8.00% for Gemini 3.8 Flash (21.00% to 29.0%), 4.67% for GLM 5.3 (25.33% to 30.0%) and 2.33% for DeepSeek V4 Flash (28.67% to 31.0%).</p>
+
+      <figure id="fig-verifier">
+        <div class="fig-title">All-pass rate with and without the verifier</div>
+        <div class="fig-sub">Harvey LAB, best of three rollouts</div>
+        <div class="legend"><span><i class="dot-open"></i>Paralax</span><span><i class="dot-fill"></i>Paralax + Verifier</span><span><i class="tick"></i>All-pass@3 (ceiling)</span></div>
+        <div class="chart scroll" id="chart-verifier"></div>
+        <figcaption>The verifier picks one of Paralax's three rollouts per task. The tick marks all-pass@3, the rate a perfect selector would reach.</figcaption>
+      </figure>
+
+      <p>Selection can only change the outcome on tasks where some rollouts pass and others fail. There are 80 such tasks across the three models, and the verifier picks a passing rollout on <b>53</b> of them. Picking at random would get about 38 right, and always submitting the longest rollout gets 40.</p>
+
+      <p><b>How does LLM-as-a-Verifier work?</b> Given a Harvey LAB task \(x\), a verifier model \(p_\theta\), a criterion \(c\), and two rollouts \(\tau_i\) and \(\tau_j\), we construct a pairwise scoring prompt and obtain the conditional distributions \(p_{\theta}(v \mid x,c,\tau_i)\) and \(p_{\theta}(v \mid x, c, \tau_j)\) by extracting the logprobs of the score tokens inside the <code class="score-tag">&lt;score_A&gt;</code> and <code class="score-tag">&lt;score_B&gt;</code> tags. The verifier is DeepSeek V4.1 Flash with high reasoning effort.</p>
+      <p>The verifier sees only what the agent was given and what it handed in. The task \(x\) is the assignment together with its source documents, about 60k tokens per task. Each rollout \(\tau\) is the final content of every file the agent left under <code>submission/</code>, rebuilt by replaying its successful write and edit tool calls, followed by a short account of the run. The verifier never sees the task's rubric or its grade. The prompt has this shape:</p>
+      <pre class="prompt-box">You will see a task description and two agent trajectories, then evaluate them on ONE specific criterion, stated at the end.
+
+<b>Task:</b> <span class="ph">{assignment}</span> + TASK MATERIALS: <span class="ph">{source documents}</span>
+<b>Trajectory A:</b> <span class="ph">{final submission A}</span>   <b>Trajectory B:</b> <span class="ph">{final submission B}</span>
+
+<b>Rating Scale:</b> A = clearly and completely succeeded (best) ... T = clearly and completely failed (worst)
+<b>Evaluation Guideline:</b> <span class="ph">{criterion}</span>
+
+&lt;score_A&gt; <span class="ph">LETTER_A_TO_T</span> &lt;/score_A&gt;
+&lt;score_B&gt; <span class="ph">LETTER_A_TO_T</span> &lt;/score_B&gt;</pre>
+      <p>We use three criteria, written from the assignment format and ordinary review practice for legal work product rather than from the benchmark's rubrics:</p>
+      <ul class="claims">
+        <li><b>Responsiveness to the assignment:</b> every requested deliverable, question and section is present, in the requested form, and written for the right reader and the right side.</li>
+        <li><b>Accuracy and grounding:</b> facts, figures, dates, quotations and clause references match the source documents, calculations hold up, and conclusions follow from the facts they cite.</li>
+        <li><b>Thoroughness of the analysis:</b> the issues, risks, deadlines and inconsistencies a careful professional would notice in the materials are identified and taken far enough to act on.</li>
+      </ul>
+      <p>The criteria text was fixed before any rollout was scored with it, and every task was scored once. Rather than collapsing each distribution to a single discrete score, we approximate the reward of a rollout as:</p>
+      <div class="eq-box">\[ R(x, \tau) = \frac{1}{CK} \sum_{c=1}^{C} \sum_{k=1}^{K} \sum_{g=1}^{G} p_{\theta}(v_g \mid x, c, \tau)\,\phi(v_g) \]</div>
+      <p>where \(C\) is the number of evaluation criteria, \(K\) is the number of repeated verifications, \(G\) is the number of score tokens (granularity level), \(p_{\theta}(v_g \mid x, c, \tau)\) is the probability the verifier assigns to score token \(v_g\), and \(\phi(v_g)\) maps each score token to a scalar value.</p>
+      <p>To choose one of the three rollouts, we turn each comparison into a soft win with a Bradley–Terry model, \(p(\tau_i \succ \tau_j) = \sigma\big(R(x,\tau_i) - R(x,\tau_j)\big)\), and run a small pivot tournament. A ring pass compares each rollout with its neighbour in a random cycle, so every rollout appears once in each prompt position. The leader of the ring pass then plays the other two, and we submit the rollout with the highest average win rate. See <a href="https://github.com/llm-as-a-verifier/llm-as-a-verifier" target="_blank" rel="noopener">LLM-as-a-Verifier</a> for more details.</p>
+
+      <h2 id="qa-benchmarks">QA-style legal benchmarks</h2>
+      <p>For QA-style benchmarks, we evaluate the framework with gemini-3.6-flash in the 8-agent configuration across several legal benchmarks and compare it with existing baselines. Paralax yields robust results here as well.</p>
+
+      <figure id="fig-qa" class="wide">
+        <div class="fig-title">QA-style legal benchmarks</div>
+        <div class="fig-sub">gemini-3.6-flash, 8-agent configuration</div>
+        <div class="legend"><span><i class="s4"></i>Single reviewer</span><span><i class="s3"></i>Original best* / homogeneous (8 agents)</span><span><i class="s1"></i>Paralax</span></div>
+        <div class="three-up">
+          <div class="chart" id="chart-housingqa"></div>
+          <div class="chart" id="chart-laborbench"></div>
+          <div class="chart" id="chart-casa"></div>
+        </div>
+        <figcaption>Accuracy on HousingQA and LaborBench, and recall on CASA. On CASA, the middle bar is eight agents that share a single perspective.</figcaption>
+      </figure>
+
+      <h2 id="policy-impact">Policy impact</h2>
+      <p>What does a legal conflict look like in practice? We worked with the California Department of Housing and Community Development (HCD), which reviews local ordinances for consistency with state law on accessory dwelling units (ADUs), such as backyard cottages and in-law units. For each case, Paralax compared a local provision with a related state provision and asked whether the local rule imposed a restriction that state law prohibited. Each of the eight agents reads the provisions from a different statutory perspective.</p>
+
+      <figure id="tbl-perspectives">
+        <div class="fig-title">Example statutory perspectives on HCD data</div>
+        <div class="fig-sub">How Paralax's eight reviewers examine California ADU law, generated and adapted by Paralax</div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Reviewer</th><th>Legal basis</th><th>Example review focus</th></tr></thead>
+          <tbody>
+            <tr><td class="persp">Textualism</td><td>Enacted wording and statutory context, including definitions, structure, and exceptions.</td><td>Compare local ADU restrictions with state wording, definitions, and express exceptions.</td></tr>
+            <tr><td class="persp">Purposivism</td><td>Housing and approval objectives supported by the statute's text and structure.</td><td>Compare permissible readings against those objectives while preserving express limits.</td></tr>
+            <tr><td class="persp">Intentionalism</td><td>Representative legislative records, including committee reports, debates, and amendments.</td><td>Clarify the treatment of a local ADU restriction using evidence of legislative intent.</td></tr>
+            <tr><td class="persp">Pragmatism</td><td>Documented effects on permitting, costs, delay, fairness, and administration.</td><td>Compare practical consequences among legally permissible interpretations.</td></tr>
+            <tr><td class="persp">Dynamic statutory interpretation</td><td>Documented legal, social, technological, or institutional change and statutory function.</td><td>Assess whether changed conditions support an updated reading within enacted statutory boundaries.</td></tr>
+            <tr><td class="persp">Generic legal reviewer</td><td>Governing law, exceptions, evidence, and counterarguments across interpretive methods.</td><td>Compare state and local provisions, test opposing readings, and report unresolved ambiguity.</td></tr>
+            <tr><td class="persp">Textual-scheme implementation</td><td>Statutory text, supported purpose, and practical effects, applied in that order.</td><td>Resolve open readings through supported ADU objectives, then compare remaining lawful options.</td></tr>
+            <tr><td class="persp">Historical-change and administration</td><td>Legislative history, documented change, and reliable administrative consequences.</td><td>Use history to clarify open text, then assess change and practical effects within enacted limits.</td></tr>
+          </tbody>
+        </table></div>
+      </figure>
+
+      <h3 id="eastvale">An example from Eastvale</h3>
+      <p>One example comes from Eastvale:</p>
+      <div class="case">
+        <div class="panels">
+          <div class="panel"><div class="tag">State provision</div>Cities may not require a passageway when an ADU is built.</div>
+          <div class="panel"><div class="tag">Eastvale ordinance</div>Applies that protection only to <i>detached</i> ADUs.</div>
+        </div>
+        <div class="verdict"><b>Paralax flagged</b> that the local rule left out attached units. HCD confirmed that the original review had missed this conflict.</div>
+      </div>
+
+      <h3 id="human-re-review">Human re-review</h3>
+      <p>To see how often Paralax surfaced conflicts of this kind, we sampled 100 pairs that at least one agent flagged and that HCD's earlier review letters had not identified as conflicts. We took 20 pairs from each of five vote groups. Two HCD staff members independently reviewed both provisions and an excerpt from one agent's explanation, then judged whether the provisions conflicted. <b>Across their reviews, the average confirmation rate was 46%.</b></p>
+      <p>We then grouped the pairs by how many of the eight agents flagged them. Experts confirmed <b>60%</b> of candidates flagged by all eight agents and <b>55%</b> of those flagged by seven. Agreement between the experts, measured by Cohen's κ, is also generally higher in groups with more agent votes and reaches 0.55 in the eight-vote group: when the agents agree with each other more, so do the experts.</p>
+
+      <figure id="fig-rereview" class="wide">
+        <div class="two-up">
+          <div>
+            <div class="fig-title">Expert confirmation</div>
+            <div class="fig-sub">Share of candidates confirmed as missed conflicts</div>
+            <div class="chart" id="chart-confirm"></div>
+          </div>
+          <div>
+            <div class="fig-title">Expert agreement</div>
+            <div class="fig-sub">Inter-rater reliability (Cohen's κ)</div>
+            <div class="chart" id="chart-kappa"></div>
+          </div>
+        </div>
+        <figcaption>Results of HCD's re-review of 100 candidate conflicts, 20 per group, grouped by the number of Paralax's eight agents that flagged each pair.</figcaption>
+      </figure>
+
+      <h3 id="policy-implication">What this means for agencies</h3>
+      <div class="callout"><p><b>Policy implication.</b> When review time at a public agency is limited, staff could start with candidates flagged by seven or eight agents. With more time, they could lower the cutoff to include conflicts that only a few interpretive perspectives surfaced, and prioritize those conflicts according to their own statutory perspectives.</p></div>
+      <p>For HCD, Paralax provides a way to direct limited review time toward local housing rules that warrant closer examination. Candidates flagged by seven or eight agents have higher average expert confirmation rates, giving staff a practical starting point for further review. With more capacity, HCD can lower the vote cutoff to investigate additional candidates, including conflicts surfaced by only a few statutory perspectives.</p>
+      <p>Each agent also explains the legal basis for its finding and the statutory perspective it applies. HCD can see whether a concern rests on the wording of a state provision, the statute's supported housing objectives, or documented consequences for permitting. Staff can then prioritize candidates according to both agent agreement and the reasoning most relevant to the agency's own approach to statutory interpretation. By connecting each potential conflict to specific provisions and an explicit legal argument, Paralax supports closer examination of local restrictions that may undermine state housing policy.</p>
+      <p>The broader implication extends to public agencies responsible for reviewing complex and overlapping laws. Paralax gives agencies two ways to organize that work: they can adjust the vote cutoff to match their review capacity, and use the agents' legal explanations to prioritize cases that align with their interpretive approaches and institutional responsibilities. This makes the grounds for prioritization transparent and gives experts a concrete starting point for assessing each case, while leaving the final legal judgment with them.</p>
+
+      <h2 id="conclusion">Conclusion</h2>
+      <p>Paralax brings diverse statutory perspectives into a reusable framework for legal reasoning and evaluation. On Harvey LAB, it delivers strong results across models, with further gains from multiple rollouts and LLM-based verification. Its performance on HousingQA and LaborBench shows that the same framework supports a range of legal tasks. Our work with HCD demonstrates its practical value in surfacing overlooked conflicts and helping experts prioritize review.</p>
+      <p>These results point to three directions for future work:</p>
+      <ol>
+        <li><b>Scale reasoning and verification</b> by studying how reviewer diversity, additional rollouts, and verifier feedback improve performance relative to their computational cost.</li>
+        <li><b>Extend across legal domains</b> by adapting the harness to new datasets, jurisdictions, and tasks, with evaluation that captures both benchmark performance and expert judgments.</li>
+        <li><b>Develop agency workflows</b> that use agent agreement and the legal basis for each perspective to prioritize cases according to institutional responsibilities and review capacity.</li>
+      </ol>
+      <p>We hope Paralax helps connect progress on legal benchmarks with the needs of practitioners, making advances in model performance useful in everyday legal and policy work.</p>
+
+      <h2 id="citation">Citation</h2>
+      <p>Please cite this work as:</p>
+      <div class="cite" id="cite"><button class="copy" type="button" onclick="copyCite(this)">Copy</button>@misc{hou2026paralax,
+  author = {Hou, Abe and Kwok, Jacky and Zheng, Lucia and Gao, Angel and Ho, Daniel E.},
+  title  = {Paralax: A Multi-Agent System for Legal Reasoning},
+  year   = {2026},
+  month  = {Dec}
+}</div>
+
+      <h2 id="appendix">Appendix</h2>
+      <span id="criterion-pass-rate"></span>
+      <p>Alongside the all-pass rate, we calculate the criterion pass rate on Harvey LAB: the share of individual rubric checks passed across rollouts. Across the three models, Paralax passes 89.16% to 91.57% of checks, on par with the results from Artificial Analysis.</p>
+
+      <figure id="fig-criterion">
+        <div class="fig-title">Criterion pass rate on Harvey LAB</div>
+        <div class="fig-sub">Share of individual rubric checks passed, by model</div>
+        <div class="legend"><span><i class="s1"></i>Paralax</span><span><i class="s4"></i>Artificial Analysis</span></div>
+        <div class="chart scroll" id="chart-criterion"></div>
+        <figcaption>Criterion pass rate on Harvey LAB. <b>†</b> Artificial Analysis reports DeepSeek V4 Flash (Max) on Harvey LAB-AA v1.0; the other results use v1.1.</figcaption>
+      </figure>
+
+      <div class="paginator"><a href="#top" onclick="scrollTo({top:0});return false">back to top</a></div>
+    </article>
+  </div>
+</main>
+
+<footer>
+  <div class="footer-inner">
+    <div class="footer-copyright"><span>Paralax © 2026</span><button class="theme-btn" id="themeBtn">Toggle theme</button></div>
+  </div>
+</footer>
+
+<div class="tip" id="tip"></div>
+<div class="progress" id="progress" aria-hidden="true"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script>document.addEventListener('DOMContentLoaded',()=>{if(window.renderMathInElement)renderMathInElement(document.getElementById('article'),{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})});</script>
+<script>
+/* ---------- Charts: plain SVG, coloured by CSS classes so they follow the theme ---------- */
+const NS='http://www.w3.org/2000/svg';
+function el(tag,attrs,parent,text){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(text!=null)e.textContent=text;if(parent)parent.appendChild(e);return e}
+function svg(host,w,h){return el('svg',{viewBox:`0 0 ${w} ${h}`,role:'img'},host)}
+const tip=document.getElementById('tip');
+function hover(node,text){node.addEventListener('mousemove',e=>{tip.textContent=text;tip.style.opacity=1;tip.style.left=(e.clientX+12)+'px';tip.style.top=(e.clientY-28)+'px'});node.addEventListener('mouseleave',()=>tip.style.opacity=0)}
+
+/* grouped bars: cats = category labels, series = [{cls,name,vals,labels?}] */
+function groupedBars(id,{cats,series,max,ticks,w=720,h=320,fmt=v=>v+'%',aria,catSize}){
+  const host=document.getElementById(id), s=svg(host,w,h);
+  s.setAttribute('aria-label',aria);
+  const L=44,R=8,T=26,B=catSize?54:46, pw=w-L-R, ph=h-T-B, y=v=>T+ph*(1-v/max);
+  ticks.forEach(t=>{el('line',{x1:L,x2:w-R,y1:y(t),y2:y(t),class:'grid'},s);el('text',{x:L-8,y:y(t)+4,'text-anchor':'end'},s,fmt(t))});
+  el('line',{x1:L,x2:w-R,y1:y(0),y2:y(0),class:'axis'},s);
+  const gw=pw/cats.length, n=series.length, inner=gw*(n>=5?0.9:0.78), bw=inner/n*0.86, gap=inner/n*0.14;
+  let i=0;
+  cats.forEach((c,ci)=>{
+    const x0=L+gw*ci+(gw-inner)/2;
+    series.forEach((se,si)=>{
+      const v=se.vals[ci], x=x0+si*(bw+gap), lab=(se.labels&&se.labels[ci])||fmt(v);
+      const r=el('rect',{x,y:y(v),width:bw,height:y(0)-y(v),class:`bar ${se.cls}`,rx:1.5,style:`--i:${i}`},s);
+      hover(r,`${c.replace(/\n/g,' ')} · ${se.name}: ${lab}`);
+      el('text',{x:x+bw/2,y:y(v)-6,'text-anchor':'middle',class:`lbl fade${se.cls==='s1'||se.cls==='s5'?' hi':''}`,style:`--i:${i++}${n>=5?';font-size:10.5px':''}`},s,lab);
+    });
+    c.split('\n').forEach((line,li)=>el('text',{x:L+gw*ci+gw/2,y:y(0)+20+li*15,'text-anchor':'middle',class:'cat',style:catSize?`font-size:${catSize}px`:''},s,line));
+  });
+}
+
+/* small single-series panel with three bars of different classes */
+function panelBars(id,{title,cats,vals,classes,ylab}){
+  const w=260,h=300,L=38,R=6,T=40,B=50,ph=h-T-B,pw=w-L-R,y=v=>T+ph*(1-v/100);
+  const s=svg(document.getElementById(id),w,h);
+  s.setAttribute('aria-label',`${title}: `+cats.map((c,i)=>`${c.replace('\n',' ')} ${vals[i]}%`).join(', '));
+  el('text',{x:L+pw/2,y:14,'text-anchor':'middle',class:'panel-title'},s,title);
+  [0,20,40,60,80,100].forEach(t=>{el('line',{x1:L,x2:w-R,y1:y(t),y2:y(t),class:'grid'},s);el('text',{x:L-6,y:y(t)+4,'text-anchor':'end'},s,t+'%')});
+  el('line',{x1:L,x2:w-R,y1:y(0),y2:y(0),class:'axis'},s);
+  el('text',{x:L-6,y:T-14,'text-anchor':'end',class:'cap'},s,ylab);
+  const gw=pw/cats.length,bw=gw*0.6;
+  cats.forEach((c,i)=>{
+    const x=L+gw*i+(gw-bw)/2;
+    const r=el('rect',{x,y:y(vals[i]),width:bw,height:y(0)-y(vals[i]),class:`bar ${classes[i]}`,rx:1.5,style:`--i:${i}`},s);
+    hover(r,`${title} · ${c.replace('\n',' ')}: ${vals[i]}%`);
+    el('text',{x:x+bw/2,y:y(vals[i])-6,'text-anchor':'middle',class:`lbl fade${classes[i]==='s1'?' hi':''}`,style:`--i:${i}`},s,vals[i].toFixed(1)+'%');
+    c.split('\n').forEach((line,li)=>el('text',{x:x+bw/2,y:y(0)+17+li*14,'text-anchor':'middle',class:'cat',style:'font-size:11.5px'},s,line));
+  });
+}
+
+/* dumbbell: Paralax alone -> Paralax + verifier, with the all-pass@3 ceiling as a tick */
+function dumbbell(id,rows){
+  const w=680,rowH=52,T=30,B=34,h=T+rows.length*rowH+B,L=170,R=70,pw=w-L-R,max=45,x=v=>L+pw*v/max;
+  const s=svg(document.getElementById(id),w,h);
+  s.setAttribute('aria-label','All-pass rate with and without the verifier: '+rows.map(r=>`${r.name} ${r.base}% to ${r.ver}%`).join('; '));
+  [0,10,20,30,40].forEach(t=>{el('line',{x1:x(t),x2:x(t),y1:T-8,y2:T+rows.length*rowH,class:'grid'},s);el('text',{x:x(t),y:T+rows.length*rowH+18,'text-anchor':'middle'},s,t+'%')});
+  el('text',{x:w-4,y:T-12,'text-anchor':'end',class:'cap'},s,'Gain');
+  rows.forEach((r,i)=>{
+    const cy=T+i*rowH+rowH/2;
+    if(r.mean) el('rect',{x:4,y:cy-rowH/2+4,width:w-8,height:rowH-8,rx:6,class:'db-band'},s);
+    el('text',{x:14,y:cy+4.5,class:`row-name${r.mean?' b':''}`},s,r.name);
+    el('line',{x1:x(r.ceil),x2:x(r.ceil),y1:cy-11,y2:cy+11,class:'db-ceil fade',style:`--i:${i}`},s);
+    el('text',{x:x(r.ceil),y:cy-15,'text-anchor':'middle',class:'fade',style:`--i:${i};font-size:10px`},s,r.ceil+'%');
+    const len=x(r.ver)-x(r.base);
+    el('line',{x1:x(r.base),x2:x(r.ver),y1:cy,y2:cy,class:'db-line draw',style:`--len:${len}`},s);
+    const a=el('circle',{cx:x(r.base),cy,r:6.5,class:'db-open pop',style:`--i:${i}`},s);
+    const b=el('circle',{cx:x(r.ver),cy,r:7,class:'db-fill pop',style:`--i:${i+1}`},s);
+    hover(a,`${r.name} · Paralax: ${r.base.toFixed(2)}%`);hover(b,`${r.name} · + verifier: ${r.ver.toFixed(1)}%`);
+    el('text',{x:x(r.base)-12,y:cy+4.5,'text-anchor':'end',class:'lbl fade',style:`--i:${i}`},s,r.base.toFixed(2)+'%');
+    el('text',{x:x(r.ver)+12,y:cy+4.5,class:'lbl hi fade',style:`--i:${i}`},s,r.ver.toFixed(1)+'%');
+    el('text',{x:w-4,y:cy+4.5,'text-anchor':'end',class:'db-gain fade',style:`--i:${i}`},s,'+'+(r.ver-r.base).toFixed(2)+'%');
+  });
+}
+
+/* line chart over vote groups */
+function lineChart(id,{vals,max,ticks,fmt,cls,aria}){
+  const cats=['1–2','3–4','5–6','7','8'],w=340,h=230,L=40,R=16,T=24,B=40,pw=w-L-R,ph=h-T-B;
+  const x=i=>L+pw*(i+.5)/cats.length,y=v=>T+ph*(1-v/max);
+  const s=svg(document.getElementById(id),w,h);s.setAttribute('aria-label',aria);
+  ticks.forEach(t=>{el('line',{x1:L,x2:w-R,y1:y(t),y2:y(t),class:'grid'},s);el('text',{x:L-7,y:y(t)+4,'text-anchor':'end'},s,fmt(t,true))});
+  el('line',{x1:L,x2:w-R,y1:y(0),y2:y(0),class:'axis'},s);
+  cats.forEach((c,i)=>el('text',{x:x(i),y:y(0)+17,'text-anchor':'middle',class:'cat',style:'font-size:11.5px'},s,c));
+  el('text',{x:L+pw/2,y:h-2,'text-anchor':'middle',class:'cap'},s,'Agents flagging the pair (of 8)');
+  const d=vals.map((v,i)=>`${i?'L':'M'}${x(i)},${y(v)}`).join(' ');
+  const p=el('path',{d,class:`ln ${cls} draw`},s);
+  p.style.setProperty('--len',p.getTotalLength?Math.ceil(p.getTotalLength())+10:600);
+  vals.forEach((v,i)=>{const c=el('circle',{cx:x(i),cy:y(v),r:i===vals.length-1?5:4,class:`pt ${cls} pop`,style:`--i:${i}`},s);hover(c,`${cats[i]} agents: ${fmt(v)}`);
+    el('text',{x:x(i),y:y(v)-11,'text-anchor':'middle',class:`lbl ${cls} fade`,style:`--i:${i}`},s,fmt(v))});
+}
+
+const MODELS=['Gemini 3.8 Flash','GLM 5.3','DeepSeek V4 Flash'];
+groupedBars('chart-all-pass',{cats:MODELS,max:40,ticks:[0,10,20,30,40],aria:'All-pass rate on Harvey LAB by model: Paralax with LLM-as-a-Verifier, Paralax average, Vals and Artificial Analysis',
+  series:[{cls:'s5',name:'Paralax + Verifier',vals:[29.0,30.0,31.0],labels:['29.0%','30.0%','31.0%']},
+          {cls:'s1',name:'Paralax · average all-pass',vals:[21.00,25.33,28.67],labels:['21.00%','25.33%','28.67%']},
+          {cls:'s3',name:'Vals · all-pass (archived v1)',vals:[10.00,8.33,8.33],labels:['10.00%','8.33%','8.33%']},
+          {cls:'s4',name:'Artificial Analysis · all-pass',vals:[6.7,13.9,1.7],labels:['6.7%','13.9%','1.7%†']}]});
+groupedBars('chart-criterion',{cats:MODELS,max:100,ticks:[0,20,40,60,80,100],w:560,h:280,aria:'Criterion pass rate on Harvey LAB by model, Paralax versus Artificial Analysis',
+  series:[{cls:'s1',name:'Paralax',vals:[91.57,89.91,89.16],labels:['91.57%','89.91%','89.16%']},
+          {cls:'s4',name:'Artificial Analysis',vals:[90.5,93.0,81.3],labels:['90.5%','93.0%','81.3%†']}]});
+dumbbell('chart-verifier',[
+  {name:'Gemini 3.8 Flash',base:21.00,ver:29.0,ceil:35},
+  {name:'GLM 5.3',base:25.33,ver:30.0,ceil:40},
+  {name:'DeepSeek V4 Flash',base:28.67,ver:31.0,ceil:42},
+  {name:'Mean (3 models)',base:25.00,ver:30.0,ceil:39,mean:true}]);
+panelBars('chart-housingqa',{title:'HousingQA',ylab:'Accuracy',cats:['Single\nreviewer','Original\nbest*','Paralax'],vals:[75.0,78.0,82.0],classes:['s4','s3','s1']});
+panelBars('chart-laborbench',{title:'LaborBench',ylab:'Accuracy',cats:['Single\nreviewer','Original\nbest*','Paralax'],vals:[70.0,69.8,91.0],classes:['s4','s3','s1']});
+panelBars('chart-casa',{title:'CASA',ylab:'Recall',cats:['Single\nreviewer','Homogeneous\n(8)','Paralax'],vals:[35.3,52.9,83.3],classes:['s4','s3','s1']});
+lineChart('chart-confirm',{vals:[37.5,35,42.5,55,60],max:80,ticks:[0,20,40,60,80],cls:'a',fmt:(v,t)=>v+'%',aria:'Expert confirmation rate by number of agents flagging: 37.5%, 35%, 42.5%, 55%, 60%'});
+lineChart('chart-kappa',{vals:[0.03,0.19,0.17,0.37,0.55],max:0.8,ticks:[0,0.2,0.4,0.6,0.8],cls:'b',fmt:(v,t)=>t?v.toFixed(1):v.toFixed(2),aria:"Cohen's kappa by number of agents flagging: 0.03, 0.19, 0.17, 0.37, 0.55"});
+
+/* reveal charts when they scroll into view */
+(function(){const cs=document.querySelectorAll('.chart');if(!('IntersectionObserver' in window)){cs.forEach(c=>c.classList.add('is-revealed'));return}
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('is-revealed');io.unobserve(e.target)}}),{threshold:.3});cs.forEach(c=>io.observe(c))})();
+
+/* ---------- TOC ---------- */
+(function(){const wide=document.querySelectorAll('figure.wide');if(!wide.length||!('IntersectionObserver' in window))return;const on=new Set();const io=new IntersectionObserver(es=>{es.forEach(e=>e.isIntersecting?on.add(e.target):on.delete(e.target));document.body.classList.toggle('toc-hide',on.size>0)},{rootMargin:'-15% 0px -15% 0px'});wide.forEach(f=>io.observe(f))})();
+(function(){const ul=document.querySelector('#toc ul');let cur=null;
+const items=[{id:'introduction',text:'Introduction',tag:'H2'},...[...document.querySelectorAll('#article h2, #article h3')].map(h=>({id:h.id,text:h.textContent,tag:h.tagName}))];
+items.forEach(h=>{const li=document.createElement('li');li.innerHTML=`<a href="#${h.id}">${h.text}</a>`;
+  if(h.tag==='H2'||!cur){ul.appendChild(li);cur=li}else{let sub=cur.querySelector('ul');if(!sub){sub=document.createElement('ul');cur.appendChild(sub)}sub.appendChild(li)}});
+const links=[...document.querySelectorAll('#toc a')],heads=links.map(a=>document.getElementById(a.hash.slice(1)));
+function onScroll(){let i=0;heads.forEach((h,k)=>{if(h.getBoundingClientRect().top<120)i=k});links.forEach((a,k)=>a.classList.toggle('active',k===i))}
+addEventListener('scroll',onScroll,{passive:true});onScroll();})();
+
+/* ---------- Header hide on scroll, theme toggle ---------- */
+(function(){let last=0;const h=document.getElementById('header');
+addEventListener('scroll',()=>{const y=scrollY;h.classList.toggle('hidden',y>last&&y>200);last=y},{passive:true});})();
+function copyCite(b){const t=b.parentElement.innerText.replace(/^Cop(y|ied)\s*/,'');
+navigator.clipboard?.writeText(t).then(()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1500)})}
+(function(){const bar=document.getElementById('progress');const art=document.getElementById('article');
+function upd(){const r=art.getBoundingClientRect();const total=r.height-innerHeight;const f=total>0?Math.min(1,Math.max(0,-r.top/total)):0;bar.style.transform=`scaleX(${f})`}
+addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);upd()})();
+document.getElementById('themeBtn').onclick=()=>{const r=document.documentElement;
+const dark=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;r.dataset.theme=dark?'light':'dark'};
+</script>
+</body>
+</html>
