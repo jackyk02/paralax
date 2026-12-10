@@ -56,6 +56,8 @@ main{padding-top:calc(var(--header-h) + 3rem)}
 .publish-metadata .affil sup{margin-left:0;margin-right:3px}
 .affil-sep{margin:0 .7em;color:var(--fg5)}
 .publish-metadata .nw{white-space:nowrap}
+.publish-metadata .author a{color:inherit;text-decoration:none;border-bottom:1px solid transparent;transition:border-color .15s,color .15s}
+.publish-metadata .author a:hover{color:var(--grape);border-bottom-color:color-mix(in srgb,var(--grape) 45%,transparent)}
 .publish-metadata .meta-row{font-size:13.5px;color:var(--fg4);padding-top:1.1em;letter-spacing:.02em}
 .publish-metadata .meta-row a{color:var(--grape);text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--grape) 40%,transparent)}
 .publish-metadata .meta-row a:hover{border-bottom-color:var(--grape)}
@@ -235,7 +237,7 @@ footer{margin-top:7rem;padding-bottom:1.75rem;color:var(--fg4);font-family:var(-
     <h1 class="post-title"><span class="t-name">Paralax:</span> A Multi&#8209;Agent System for Legal&nbsp;Reasoning</h1>
     <p class="post-sub"><b>Para</b>llel <b>L</b>egal <b>A</b>gentic e<b>X</b>planations</p>
     <div class="publish-metadata">
-      <span class="author"><span class="nw">Abe Hou<sup>1,2</sup></span><span class="nw">Jacky Kwok<sup>2</sup></span><span class="nw">Lucia Zheng<sup>1</sup></span><span class="nw">Angel Gao<sup>3</sup></span><span class="nw">Daniel E. Ho<sup>1</sup></span></span><span class="affil"><span class="nw"><sup>1</sup>Stanford RegLab</span><span class="affil-sep">·</span><span class="nw"><sup>2</sup>Stanford AI Lab</span><span class="affil-sep">·</span><span class="nw"><sup>3</sup>UC Berkeley</span></span><span class="meta-row"><span>December 14, 2026</span><span class="affil-sep">·</span><a href="#citation">Cite</a></span>
+      <span class="author"><span class="nw"><a href="https://abehou.github.io/" target="_blank" rel="noopener">Abe Hou</a><sup>1,2</sup></span><span class="nw"><a href="https://jackyk02.github.io/" target="_blank" rel="noopener">Jacky Kwok</a><sup>2</sup></span><span class="nw"><a href="https://zlucia.github.io/" target="_blank" rel="noopener">Lucia Zheng</a><sup>1</sup></span><span class="nw"><a href="https://www.linkedin.com/in/xinggao1001/" target="_blank" rel="noopener">Angel Gao</a><sup>3</sup></span><span class="nw"><a href="https://law.stanford.edu/daniel-e-ho/" target="_blank" rel="noopener">Daniel E. Ho</a><sup>1</sup></span></span><span class="affil"><span class="nw"><sup>1</sup>Stanford RegLab</span><span class="affil-sep">·</span><span class="nw"><sup>2</sup>Stanford AI Lab</span><span class="affil-sep">·</span><span class="nw"><sup>3</sup>UC Berkeley</span></span><span class="meta-row"><span>December 14, 2026</span><span class="affil-sep">·</span><a href="#citation">Cite</a></span>
     </div>
   </div>
 
@@ -274,7 +276,7 @@ footer{margin-top:7rem;padding-bottom:1.75rem;color:var(--fg4);font-family:var(-
       <h2 id="harvey-lab">Results on Harvey LAB</h2>
       <p>To build Paralax for Harvey LAB, we used Codex to evolve the harness over multiple rounds, with a human in the loop to supervise and edit each round.</p>
       <span id="all-pass-rate"></span>
-      <p>We evaluate Paralax on <a href="https://github.com/harveyai/harvey-labs" target="_blank" rel="noopener">Harvey LAB</a> with three models and three rollouts per task. A rollout passes a task only if it meets every point of the task's rubric. Paralax's average all-pass rate is well above the results published by benchmark analysis groups for the same models. We also report <b>all-pass@3</b>, which counts a task as passed when at least one of the three rollouts passes every rubric check (35.0%, 40.0% and 42.0% for Gemini 3.8 Flash, GLM 5.3 and DeepSeek V4 Flash), and find that Paralax scales effectively with test-time compute. The share of individual rubric checks passed is in the <a href="#criterion-pass-rate">appendix</a>.</p>
+      <p>We evaluate Paralax on <a href="https://github.com/harveyai/harvey-labs" target="_blank" rel="noopener">Harvey LAB</a> with three models and three rollouts per task. A rollout passes a task only if it meets every point of the task's rubric. Paralax's average all-pass rate is well above the results published by benchmark analysis groups for the same models. We also report <b>all-pass@3</b>, which counts a task as passed when at least one of the three rollouts passes every rubric check (35.0%, 40.0% and 42.0% for Gemini 3.8 Flash, GLM 5.3 and DeepSeek V4 Flash), and find that Paralax scales effectively with test-time compute.</p>
 
       <figure id="fig-all-pass" class="wide">
         <div class="fig-title">All-pass rate on Harvey LAB</div>
@@ -411,18 +413,6 @@ footer{margin-top:7rem;padding-bottom:1.75rem;color:var(--fg4);font-family:var(-
   url    = {https://paralax.github.io}
 }</div>
 
-      <h2 id="appendix">Appendix</h2>
-      <span id="criterion-pass-rate"></span>
-      <p>Alongside the all-pass rate, we calculate the criterion pass rate on Harvey LAB: the share of individual rubric checks passed across rollouts. Across the three models, Paralax passes 89.16% to 91.57% of checks, on par with the results from Artificial Analysis.</p>
-
-      <figure id="fig-criterion">
-        <div class="fig-title">Criterion pass rate on Harvey LAB</div>
-        <div class="fig-sub">Share of individual rubric checks passed, by model</div>
-        <div class="legend"><span><i class="s1"></i>Paralax</span><span><i class="s4"></i>Artificial Analysis</span></div>
-        <div class="chart scroll" id="chart-criterion"></div>
-        <figcaption>Criterion pass rate on Harvey LAB. <b>†</b> Artificial Analysis reports DeepSeek V4 Flash (Max) on Harvey LAB-AA v1.0; the other results use v1.1.</figcaption>
-      </figure>
-
       <div class="paginator"><a href="#top" onclick="scrollTo({top:0});return false">back to top</a></div>
     </article>
   </div>
@@ -534,9 +524,6 @@ groupedBars('chart-all-pass',{cats:MODELS,max:40,ticks:[0,10,20,30,40],aria:'All
           {cls:'s1',name:'Paralax · average all-pass',vals:[21.00,25.33,28.67],labels:['21.00%','25.33%','28.67%']},
           {cls:'s3',name:'Vals · all-pass (archived v1)',vals:[10.00,8.33,8.33],labels:['10.00%','8.33%','8.33%']},
           {cls:'s4',name:'Artificial Analysis · all-pass',vals:[6.7,13.9,1.7],labels:['6.7%','13.9%','1.7%†']}]});
-groupedBars('chart-criterion',{cats:MODELS,max:100,ticks:[0,20,40,60,80,100],w:560,h:280,aria:'Criterion pass rate on Harvey LAB by model, Paralax versus Artificial Analysis',
-  series:[{cls:'s1',name:'Paralax',vals:[91.57,89.91,89.16],labels:['91.57%','89.91%','89.16%']},
-          {cls:'s4',name:'Artificial Analysis',vals:[90.5,93.0,81.3],labels:['90.5%','93.0%','81.3%†']}]});
 dumbbell('chart-verifier',[
   {name:'Gemini 3.8 Flash',base:21.00,ver:29.0,ceil:35},
   {name:'GLM 5.3',base:25.33,ver:30.0,ceil:40},
